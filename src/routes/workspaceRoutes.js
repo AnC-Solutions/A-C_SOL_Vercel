@@ -1,0 +1,6 @@
+const express=require('express');const router=express.Router();const {requireAuth}=require('../middleware/authMiddleware');const path=require('path');const fs=require('fs');const c=require('../controllers/workspaceController');
+const { createMultipartParser } = require('../utils/multipart');
+const parseProof = createMultipartParser({maxFileSize:4*1024*1024,allowedExtensions:['.pdf','.jpg','.jpeg','.png']});
+function parseMultipart(req,res,next){parseProof(req,res,err=>{if(err)return next(err);req.file=req.files?.proof || Object.values(req.files||{})[0];next();});}
+router.use(requireAuth);router.post('/employee/leave',express.raw({type:'multipart/form-data',limit:'4300kb'}),parseMultipart,c.applyLeave);router.use(express.json({limit:'100kb'}));
+router.get('/profile-image/:id',requireAuth,c.getProfileImage);router.get('/employee/office-network-status',c.officeNetworkStatusEndpoint);router.get('/employee/dashboard',c.employeeDashboard);router.get('/employee/today-attendance',c.todayAttendance);router.get('/client/dashboard',c.clientDashboard);router.post('/employee/check-in',c.checkIn);router.post('/employee/check-out',c.checkOut);router.get('/messages/public',c.getPublicMessages);router.get('/messages/private',c.getPrivateMessages);router.post('/messages',c.sendMessage);module.exports=router;
