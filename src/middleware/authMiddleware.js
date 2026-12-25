@@ -36,7 +36,7 @@ async function requireAuth(req, res, next) {
       });
     }
 
-    if (!user.isActive) {
+    if (!user.isActive || user.role === 'client') {
       res.clearCookie(environment.sessionCookieName, { path: '/' });
       return res.status(403).json({
         success: false,
@@ -77,7 +77,7 @@ async function optionalAuth(req, res, next) {
   try {
     const decoded = jwt.verify(token, environment.jwtSecret);
     const user = await User.findById(decoded.sub || decoded.id);
-    if (user && user.isActive && sessionAllowed(user, decoded, environment.jwtSecret)) {
+    if (user && user.isActive && user.role !== 'client' && sessionAllowed(user, decoded, environment.jwtSecret)) {
       req.user = user;
     }
   } catch {

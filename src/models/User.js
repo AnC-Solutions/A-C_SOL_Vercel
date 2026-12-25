@@ -44,8 +44,6 @@ userSchema.methods.toSafeObject = function() {
     attendanceScheduleEnabled: this.attendanceScheduleEnabled !== false, checkInTime: this.checkInTime || '09:00',
     graceMinutes: Number.isFinite(this.graceMinutes) ? this.graceMinutes : 10, checkOutTime: this.checkOutTime || '18:00',
     requiredDailyHours: Number.isFinite(this.requiredDailyHours) ? this.requiredDailyHours : 9,
-    clientCompany: this.clientCompany || '', clientId: this.clientId ? this.clientId.toString() : null,
-    assignedClients: (this.assignedClients || []).map(id => id.toString()),
     lastLogin: this.lastLogin,
     allowMultipleCheckIns: this.allowMultipleCheckIns === true || this.allowMultipleLogins === true,
     maxCheckInsPerDay: Number.isFinite(this.maxCheckInsPerDay) ? this.maxCheckInsPerDay : (Number.isFinite(this.maxLoginsPerDay) ? this.maxLoginsPerDay : 1),

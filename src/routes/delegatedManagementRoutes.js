@@ -199,10 +199,10 @@ router.patch('/people/:id/leaves/:leaveId',target,run(async(req,res)=>{
   });await leaveReview(leave,status,req.target.name);res.json({success:true,message:'Leave '+status+'.'});
 }));
 router.get('/people/:id/performance',permit('performance.view'),target,run(async(req,res)=>{
-  const rows=await Performance.find({employee:req.target._id}).select('overallScore attendanceScore workQuality punctuality clientHandling remarks reviewDate').sort({reviewDate:-1}).limit(100).lean();res.json({success:true,rows});
+  const rows=await Performance.find({employee:req.target._id}).select('overallScore attendanceScore workQuality punctuality remarks reviewDate').sort({reviewDate:-1}).limit(100).lean();res.json({success:true,rows});
 }));
 router.post('/people/:id/performance',permit('performance.write'),target,run(async(req,res)=>{
-  const fields=['overallScore','attendanceScore','workQuality','punctuality','clientHandling'];const patch={};for(const k of fields){const n=req.body[k];if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>100)throw fail(400,'Scores must be between 0 and 100.');patch[k]=n;}
+  const fields=['overallScore','attendanceScore','workQuality','punctuality'];const patch={};for(const k of fields){const n=req.body[k];if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>100)throw fail(400,'Scores must be between 0 and 100.');patch[k]=n;}
   const remarks=req.body.remarks||'';if(!text(remarks,1000))throw fail(400,'Invalid remarks.');
   await mutate(req,'performance.write',{overallScore:patch.overallScore},()=>Performance.create({...patch,remarks,employee:req.target._id,reviewedBy:req.user._id}));res.status(201).json({success:true,message:'Performance review saved.'});
 }));

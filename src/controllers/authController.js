@@ -177,6 +177,8 @@ async function login(req, res, next) {
   const password = String(req.body.password || '');
   const requestedRole = String(req.body.role || '').trim().toLowerCase();
 
+  if (requestedRole === 'client') return res.status(401).json({success:false,error:'Invalid username or password.',message:'Invalid username or password.'});
+
   try {
     if (!identifier || !password) {
       await LoginLog.create({
@@ -206,7 +208,7 @@ async function login(req, res, next) {
     const isValid = await bcrypt.compare(password, user ? user.passwordHash : fallbackHash);
 
     const portalMismatch = requestedRole === 'intern' ? (!user || user.role !== 'employee' || user.employeeType !== 'intern') : requestedRole === 'employee' ? (!user || user.role !== 'employee' || user.employeeType === 'intern') : (requestedRole && (!user || user.role !== requestedRole));
-    if (!user || !isValid || portalMismatch || !adminAccountAllowed(user) || (user.role === 'admin' && Buffer.byteLength(password, 'utf8') > 72)) {
+    if (!user || !isValid || user.role === 'client' || portalMismatch || !adminAccountAllowed(user) || (user.role === 'admin' && Buffer.byteLength(password, 'utf8') > 72)) {
       await LoginLog.create({
         userId: user ? user._id : null,
         username: user ? user.username : identifier,

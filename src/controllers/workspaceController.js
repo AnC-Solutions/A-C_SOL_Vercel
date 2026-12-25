@@ -4,7 +4,6 @@ const path = require('path');
 const {leaveInput,isHalfLeave,credit,previousHalfDayShift}=require('../utils/leaveAttendance');
 const fs = require('fs');
 const User = require('../models/User');
-const Client = require('../models/Client');
 const Attendance = require('../models/Attendance');
 const Performance = require('../models/Performance');
 const LeaveRequest = require('../models/LeaveRequest');
@@ -240,12 +239,11 @@ async function employeeDashboard(req,res,next){
     if(req.user.role!=='employee') return res.status(403).json({success:false,message:'Employee access required.'});
     const employee=req.user;
     const todayDate = today();
-    const [attendance, todayAttendance, performances, leaves, clients]=await Promise.all([
+    const [attendance, todayAttendance, performances, leaves]=await Promise.all([
       Attendance.find({employee:employee._id}).sort({date:-1}).limit(60).lean(),
       Attendance.findOne({employee:employee._id,date:todayDate}).lean(),
-      Performance.find({employee:employee._id}).sort({reviewDate:-1}).limit(20).populate('reviewedBy','name username').lean(),
-      LeaveRequest.find({employee:employee._id}).sort({createdAt:-1}).limit(30).lean(),
-      Client.find({_id:{$in:employee.assignedClients||[]}}).sort({companyName:1}).lean()
+      Performance.find({employee:employee._id}).select('-clientHandling').sort({reviewDate:-1}).limit(20).populate('reviewedBy','name username').lean(),
+      LeaveRequest.find({employee:employee._id}).sort({createdAt:-1}).limit(30).lean()
     ]);
     const activeAttendance = attendance.find(a => hasOpenSession(a)) || await previousHalfDayAttendance(employee,todayDate) || todayAttendance || null;
     const todayHoliday = await applicableHoliday(todayDate, employee);
@@ -255,7 +253,7 @@ async function employeeDashboard(req,res,next){
     const attendanceWithDuration = attendance.map(a => { const n=normalizeAttendance(a); const overtimeSeconds=n.status==='half-day' ? 0 : Math.max(0,n.totalWorkingSeconds-scheduledSeconds); return {...n,overtimeSeconds,overtime:formatDuration(overtimeSeconds)}; });
     const messages=await Message.find({channel:'public'}).sort({createdAt:-1}).limit(50).populate('sender','name role').lean();
     const privateMessages=await Message.find({channel:'private',$or:[{sender:employee._id,recipient:null},{sender:employee._id},{recipient:employee._id}]}).sort({createdAt:-1}).limit(100).populate('sender','name role').lean();
-    res.json({success:true,user:safeUser(employee),schedule:employeeSchedule(employee),today:todayDate,todayAttendance:todayNormalized,attendance:attendanceWithDuration,todayWorkingSeconds,todayWorkingDuration:formatDuration(todayWorkingSeconds),performances,leaves,clients,messages,privateMessages});
+    res.json({success:true,user:safeUser(employee),schedule:employeeSchedule(employee),today:todayDate,todayAttendance:todayNormalized,attendance:attendanceWithDuration,todayWorkingSeconds,todayWorkingDuration:formatDuration(todayWorkingSeconds),performances,leaves,messages,privateMessages});
   }catch(e){next(e)}
 }
 
@@ -271,13 +269,6 @@ async function todayAttendance(req,res,next){
   }catch(e){next(e)}
 }
 
-async function clientDashboard(req,res,next){
-  try{
-    const u=req.user;
-    const client= u.clientId ? await Client.findById(u.clientId).populate('assignedEmployees','name username employeeId department designation') : null;
-    res.json({success:true,user:safeUser(u),client});
-  }catch(e){next(e)}
-}
 
 async function officeNetworkStatusEndpoint(req,res,next){
   try {
@@ -386,7 +377,7 @@ async function sendMessage(req,res,next){try{
   const {body,channel}=req.body;
   if(!body||!body.trim()) return res.status(400).json({success:false,message:'Message cannot be empty.'});
   if(channel==='public'){
-    if(req.user.role!=='admin'&&req.user.role!=='employee') return res.status(403).json({success:false,message:'Public employee room is not available to clients.'});
+    if(req.user.role!=='admin'&&req.user.role!=='employee') return res.status(403).json({success:false,message:'Employee or administrator access required.'});
     const m=await Message.create({sender:req.user._id,channel:'public',body:body.trim()}); await require('../services/staffAlerts').messageCreated(m,User,notify); return res.status(201).json({success:true,message:m});
   }
   const admin=await User.findOne({role:'admin',isActive:true}); if(!admin)return res.status(500).json({success:false,message:'Admin account unavailable.'});
@@ -449,4 +440,4 @@ async function sendDailyAttendanceSummaries(targetDate=today()) {
   return {processed:rows.length,sent};
 }
 
-module.exports={officeNetworkStatusEndpoint, enforceAbsentForToday, autoCloseLongFlexibleSessions, sendDailyAttendanceSummaries,employeeDashboard,todayAttendance,clientDashboard,checkIn,checkOut,applyLeave,getPublicMessages,getPrivateMessages,sendMessage,getProfileImage};
+module.exports={officeNetworkStatusEndpoint, enforceAbsentForToday, autoCloseLongFlexibleSessions, sendDailyAttendanceSummaries,employeeDashboard,todayAttendance,checkIn,checkOut,applyLeave,getPublicMessages,getPrivateMessages,sendMessage,getProfileImage};

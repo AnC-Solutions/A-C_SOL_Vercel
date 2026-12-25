@@ -168,7 +168,7 @@
           <p style="font-size:13px;color:var(--text-muted);margin-top:2px;">Inquiries for CCTV monitoring, real estate promotions, marketing, and content services.</p>
         </div>
         <div class="filter-bar">
-          <input type="text" id="enquirySearch" class="search-input" placeholder="Search client, email...">
+          <input type="text" id="enquirySearch" class="search-input" placeholder="Search name, email...">
           <select id="enquiryDomainFilter" class="filter-select">
             <option value="">All Domains</option>
             <option value="CCTV Monitoring">CCTV Monitoring</option>
@@ -192,7 +192,7 @@
         <table>
           <thead>
             <tr>
-              <th>Client Name</th>
+              <th>Contact Name</th>
               <th>Contact Info</th>
               <th>Domain</th>
               <th>Status</th>
@@ -752,7 +752,7 @@
       modalTitle.textContent = `Service Enquiry — ${e.domain}`;
       modalBody.innerHTML = `
         <div class="detail-row">
-          <label>Client Details</label>
+          <label>Enquiry Details</label>
           <p><strong>${esc(e.name)}</strong> &lt;${esc(e.email)}&gt; | Phone: ${esc(e.phone || 'N/A')}</p>
         </div>
         <div class="detail-row">

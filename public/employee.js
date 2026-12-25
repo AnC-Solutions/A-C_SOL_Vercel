@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  let data = {attendance:[],performances:[],leaves:[],clients:[],messages:[],privateMessages:[],todayAttendance:null};
+  let data = {attendance:[],performances:[],leaves:[],messages:[],privateMessages:[],todayAttendance:null};
   const $=s=>document.querySelector(s);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function api(url,opt={}){
@@ -74,11 +74,9 @@
       if($('#present'))$('#present').textContent=(d.attendance||[]).length;
       if($('#score'))$('#score').textContent=d.performances?.[0]?d.performances[0].overallScore+'/100':'—';
       if($('#leaveCount'))$('#leaveCount').textContent=(d.leaves||[]).length;
-      if($('#clientCount'))$('#clientCount').textContent=(d.clients||[]).length;
       if($('#todayLoginDuration'))$('#todayLoginDuration').textContent=d.todayWorkingDuration||'0h 00m';
       renderAttendance(); updateAttendanceButtons();
-      if($('#performance'))$('#performance').innerHTML=(d.performances||[]).map(p=>`<div class="card"><b>${esc(p.overallScore)}/100</b><p>Attendance ${esc(p.attendanceScore)} · Quality ${esc(p.workQuality)} · Punctuality ${esc(p.punctuality)} · Client handling ${esc(p.clientHandling)}</p><small>${esc(p.remarks||'No remarks')}</small></div>`).join('')||'<p class="muted">No performance review yet.</p>';
-      if($('#clients'))$('#clients').innerHTML=(d.clients||[]).map(c=>`<tr><td>${esc(c.companyName)}</td><td>${esc(c.service)}</td><td>${esc(c.contactPerson)}<br>${esc(c.phone||c.email||'')}</td></tr>`).join('')||'<tr><td colspan="3">No assigned clients.</td></tr>';
+      if($('#performance'))$('#performance').innerHTML=(d.performances||[]).map(p=>`<div class="card"><b>${esc(p.overallScore)}/100</b><p>Attendance ${esc(p.attendanceScore)} · Quality ${esc(p.workQuality)} · Punctuality ${esc(p.punctuality)}</p><small>${esc(p.remarks||'No remarks')}</small></div>`).join('')||'<p class="muted">No performance review yet.</p>';
       if($('#leaves'))$('#leaves').innerHTML=(d.leaves||[]).map(l=>`<div class="card" style="margin-bottom:8px"><b>${l.type==='half-day'?'Half Day':l.type==='emergency'?'Emergency':'Advance'} Leave</b> <span class="badge">${esc(l.status)}</span><p>${esc(String(l.fromDate).slice(0,10))}${l.type==='half-day'?' '+esc(l.fromTime):''} – ${esc(String(l.toDate).slice(0,10))}${l.type==='half-day'?' '+esc(l.toTime)+' IST · Shift: '+esc(l.shiftDate):''}</p><small>${esc(l.reason)}</small></div>`).join('')||'<p class="muted">No leave requests.</p>';
       renderMessages('#privateMessages',d.privateMessages);renderMessages('#publicMessages',d.messages);
       return true;

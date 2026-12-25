@@ -15,10 +15,11 @@ function unavailable(res) {
   res.setHeader('Cache-Control', 'no-store');
   return res.end(JSON.stringify({success:false,message:'Service temporarily unavailable. Please try again later.'}));
 }
-const protectedPages = /^\/(portal|admin|admin-workspace|employee|intern|management|client)\/?$/;
+const protectedPages = /^\/(portal|admin|admin-workspace|employee|intern|management)\/?$/;
 module.exports = async function handler(req,res) {
   if (!app || !connect) return unavailable(res);
   const pathname = new URL(req.url, 'http://localhost').pathname;
+  if (/^\/(?:client(?:-login)?|api\/workspace\/client|api\/workspace-admin\/clients)(?:\/|$)/i.test(pathname)) return app(req,res);
   if (req.method !== 'OPTIONS' &&
       ((pathname.startsWith('/api/') && !['/api/health','/api/notifications/status'].includes(pathname)) || protectedPages.test(pathname))) {
     try { await connect(); }

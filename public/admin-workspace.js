@@ -8,7 +8,7 @@
   }[c]));
 
   let employees = [];
-  let clients = []; let holidays = [];
+  let holidays = [];
   let activeTab = 'employees';
   let busy = false;
   let attendanceRecords = [];
@@ -121,10 +121,10 @@
     const img=modal.querySelector('.employee-image-viewer-image');img.src=src;img.alt=alt;modal.classList.add('is-open');document.body.classList.add('employee-image-viewer-open');
   }
 
-  function durationTextClient(seconds) { const n=Math.max(0,Number(seconds||0)); return `${Math.floor(n/3600)}h ${String(Math.floor((n%3600)/60)).padStart(2,'0')}m`; }
+  function durationTextLocal(seconds) { const n=Math.max(0,Number(seconds||0)); return `${Math.floor(n/3600)}h ${String(Math.floor((n%3600)/60)).padStart(2,'0')}m`; }
   function renderEmployeeDetail(data) {
     const e=data.employee||{}; const rows=data.attendance||[]; const perf=data.performance||[]; const leaves=data.leaves||[];
-    const attRows=rows.length?rows.map(a=>{const secs=(a.sessions||[]).reduce((sum,x)=>sum+Number(x.durationSeconds||0),0);return `<tr><td>${esc(a.date)}</td><td>${esc(a.status)}</td><td>${(a.sessions||[]).map((x,i)=>`S${i+1}: ${x.checkIn?new Date(x.checkIn).toLocaleString('en-IN'):''} → ${x.checkOut?new Date(x.checkOut).toLocaleString('en-IN'):'Active'}`).join('<br>')||'—'}</td><td>${esc(durationTextClient(secs))}</td><td>${esc(a.note||'')}</td></tr>`}).join(''):'<tr><td colspan="5">No attendance records.</td></tr>';
+    const attRows=rows.length?rows.map(a=>{const secs=(a.sessions||[]).reduce((sum,x)=>sum+Number(x.durationSeconds||0),0);return `<tr><td>${esc(a.date)}</td><td>${esc(a.status)}</td><td>${(a.sessions||[]).map((x,i)=>`S${i+1}: ${x.checkIn?new Date(x.checkIn).toLocaleString('en-IN'):''} → ${x.checkOut?new Date(x.checkOut).toLocaleString('en-IN'):'Active'}`).join('<br>')||'—'}</td><td>${esc(durationTextLocal(secs))}</td><td>${esc(a.note||'')}</td></tr>`}).join(''):'<tr><td colspan="5">No attendance records.</td></tr>';
     const perfRows=perf.length?perf.map(x=>`<tr><td>${x.reviewDate?esc(new Date(x.reviewDate).toLocaleDateString('en-IN')):'—'}</td><td>${esc(x.overallScore??'')}</td><td>${esc(x.attendanceScore??'')}</td><td>${esc(x.workQuality??'')}</td><td>${esc(x.punctuality??'')}</td><td>${esc(x.remarks||'')}</td></tr>`).join(''):'<tr><td colspan="6">No performance reviews.</td></tr>';
     const leaveRows=leaves.length?leaves.map(x=>`<tr><td>${esc(leavePeriod(x))}</td><td>${esc(leaveType(x)||'')}</td><td>${esc(x.status||'')}</td><td>${esc(x.reason||'')}</td></tr>`).join(''):'<tr><td colspan="4">No leave records.</td></tr>';
     $('#detailTitle').textContent=e.name||'Employee';
@@ -169,21 +169,6 @@
     } catch(e) { note(e.message); }
   }
 
-  function renderClients(clients) {
-    const rows = $('#clientRows');
-    if (!rows) return;
-    rows.innerHTML = clients.length
-      ? clients.map((c) => `
-          <tr>
-            <td><strong>${esc(c.companyName)}</strong></td>
-            <td>${esc(c.contactPerson)}<br>${esc(c.phone || c.email || '')}</td>
-            <td>${esc(c.service || '—')}</td>
-            <td>${(c.assignedEmployees || []).map((e) => esc(e.name)).join(', ') || '—'}</td>
-            <td><div class="actions"><button type="button" class="btn btn-light" data-action="edit-client" data-id="${esc(c._id)}">Edit</button><button type="button" class="btn btn-red" data-action="delete-client" data-id="${esc(c._id)}">Delete</button></div></td>
-          </tr>`).join('')
-      : '<tr><td colspan="5">No clients yet.</td></tr>';
-  }
-
   function renderInterns(){const rows=$('#internRows');if(!rows)return;const list=employees.filter(e=>e.employeeType==='intern');rows.innerHTML=list.length?list.map(e=>`<tr><td><div class="person-cell"><div>${e.profileImageUrl?`<img class="person-avatar" src="${esc(e.profileImageUrl)}?v=${Date.now()}" alt="">`:'<div class="person-avatar placeholder"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="55%" height="55%" fill="#64748b" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg></div>'}</div><div><a class="link-button" href="/api/workspace-admin/employees/${encodeURIComponent(e.id)}/details" data-action="view-employee" data-id="${esc(e.id)}"><strong>${esc(e.name)}</strong></a><br><small>${esc(e.username)}</small></div></div></td><td>${esc(e.employeeId||'—')}</td><td>${esc(e.department||'—')}</td><td><span class="badge ${e.isActive?'green':'red'}">${e.isActive?'Active':'Inactive'}</span></td><td>${e.attendanceScheduleEnabled!==false?`${esc(e.checkInTime||'09:00')} – ${esc(e.checkOutTime||'18:00')}<br><small>${Number(e.graceMinutes??10)} min grace</small>`:'No fixed time'}</td><td>${e.allowMultipleCheckIns?`Up to ${Number(e.maxCheckInsPerDay||1)}`:'1 session'}</td><td><div class="actions"><button type="button" class="btn btn-light" data-action="view-employee" data-id="${esc(e.id)}">View</button><button type="button" class="btn btn-light" data-action="edit-intern" data-id="${esc(e.id)}">Edit</button><button type="button" class="btn btn-red" data-action="delete-intern" data-id="${esc(e.id)}">Delete</button></div></td></tr>`).join(''):'<tr><td colspan="7">No interns yet.</td></tr>';}
   function renderHolidays(){const rows=$('#holidayRows');if(!rows)return;rows.innerHTML=holidays.length?holidays.map(h=>`<tr><td>${esc(h.date)}</td><td>${esc(h.name)}</td><td>${h.appliesTo==='all'?'Everyone':h.appliesTo==='intern'?'Interns':h.appliesTo==='wfh'?'WFH Employees':'Normal Employees'}</td><td><div class="actions"><button type="button" class="btn btn-light" data-action="edit-holiday" data-id="${esc(h._id)}">Edit</button><button type="button" class="btn btn-red" data-action="delete-holiday" data-id="${esc(h._id)}">Delete</button></div></td></tr>`).join(''):'<tr><td colspan="4">No holidays declared.</td></tr>';}
   async function loadHolidays(){try{const d=await api('/api/workspace-admin/holidays');holidays=d.holidays||[];renderHolidays();}catch(e){if($('#holidayRows'))$('#holidayRows').innerHTML=`<tr><td colspan="4">${esc(e.message)}</td></tr>`;}}
@@ -198,7 +183,6 @@
     } : null;
 
     const previous = {
-      clientEmployees: capture($('#clientEmployees')),
       performance: capture($('#perfEmployee')),
       reply: capture($('#replyEmployee')),
       attendance: capture($('#attEmployee')),
@@ -208,15 +192,6 @@
     const options = employees.map((e) =>
       `<option value="${esc(e.id)}">${esc(e.name)}${e.employeeId ? ` — ${esc(e.employeeId)}` : ''}</option>`
     ).join('');
-
-    const clientEmployees = $('#clientEmployees');
-    if (clientEmployees) {
-      clientEmployees.innerHTML = options;
-      if (previous.clientEmployees) {
-        const wanted = new Set(previous.clientEmployees.values);
-        Array.from(clientEmployees.options).forEach(o => { o.selected = wanted.has(o.value); });
-      }
-    }
 
     const performance = $('#perfEmployee');
     if (performance) {
@@ -247,7 +222,6 @@
     const active = document.activeElement;
     if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
     if ($('#employeeForm')?.dataset.editId) return true;
-    if ($('#clientForm')?.dataset.editId) return true;
     if ($('#holidayForm')?.dataset.editId) return true;
     if ($('#attendanceForm')?.dataset.editId) return true;
     if ($('#employeeDetailModal') && !$('#employeeDetailModal').hasAttribute('hidden')) return true;
@@ -272,7 +246,6 @@
   async function loadOverview() {
     const data = await api('/api/workspace-admin/overview');
     employees = Array.isArray(data.employees) ? data.employees : [];
-    clients = [];
     holidays = Array.isArray(data.holidays) ? data.holidays : holidays;
     attendanceSettings = data.attendanceSettings || attendanceSettings;
 
@@ -447,7 +420,7 @@
       $('#perfRows').innerHTML = (data.performances || []).map((p) => `
         <div class="card" style="margin-bottom:8px">
           <b>${esc(p.employee?.name || '')} — ${esc(p.overallScore)}/100</b>
-          <p>Attendance ${esc(p.attendanceScore)} · Quality ${esc(p.workQuality)} · Punctuality ${esc(p.punctuality)} · Client ${esc(p.clientHandling)}</p>
+          <p>Attendance ${esc(p.attendanceScore)} · Quality ${esc(p.workQuality)} · Punctuality ${esc(p.punctuality)}</p>
           <small>${esc(p.remarks || 'No remarks')} · ${p.reviewDate ? new Date(p.reviewDate).toLocaleDateString() : ''}</small>
         </div>`).join('') || '<p class="muted">No reviews yet.</p>';
     } catch (error) {
@@ -550,17 +523,6 @@
     syncEmployeeScheduleUI();
   }
 
-  function resetClientForm() {
-    const form = $('#clientForm');
-    if (!form) return;
-    form.dataset.editId = '';
-    $('#clientFormTitle').textContent = 'Add Client';
-    $('#clientSubmit').textContent = 'Create Client';
-    $('#clientCancel').hidden = true;
-    const password = form.elements.password;
-    if (password) password.value = '';
-  }
-
   window.editEmployee = function(id) {
     const e = employees.find(x => x.id === id);
     const form = $('#employeeForm');
@@ -591,30 +553,6 @@
     form.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth', block:'center'});
   };
 
-  window.editClient = function(id) {
-    const c = clients.find(x => x._id === id);
-    const form = $('#clientForm');
-    if (!c || !form) return;
-    form.dataset.editId = id;
-    form.elements.companyName.value = c.companyName || '';
-    form.elements.contactPerson.value = c.contactPerson || '';
-    form.elements.email.value = c.email || '';
-    form.elements.phone.value = c.phone || '';
-    form.elements.address.value = c.address || '';
-    form.elements.service.value = c.service || '';
-    form.elements.notes.value = c.notes || '';
-    const selected = new Set((c.assignedEmployees || []).map(e => String(e._id || e.id)));
-    form.elements.assignedEmployees.value = '';
-    Array.from(form.elements.assignedEmployees.options).forEach(o => o.selected = selected.has(o.value));
-    form.elements.username.value = '';
-    form.elements.password.value = '';
-    $('#clientFormTitle').textContent = `Edit Client — ${c.companyName || ''}`;
-    $('#clientSubmit').textContent = 'Save Client Changes';
-    $('#clientCancel').hidden = false;
-    window.showAdminTab('clients');
-    form.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth', block:'center'});
-  };
-
   window.editIntern=function(id){window.editEmployee(id);};
   window.deleteIntern=function(id){window.deleteEmployee(id);};
   async function saveHoliday(event){event.preventDefault();const form=event.currentTarget;const id=form.dataset.editId;const payload=formObject(form);try{const method=id?'PATCH':'POST';const url=id?'/api/workspace-admin/holidays/'+encodeURIComponent(id):'/api/workspace-admin/holidays';await api(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});note(id?'Holiday updated successfully.':'Holiday declared successfully.',true);form.reset();form.dataset.editId='';$('#holidayCancel').hidden=true;await loadHolidays();await loadOverview();window.showAdminTab('holidays');}catch(e){note(e.message)}}
@@ -629,17 +567,6 @@
       resetEmployeeForm();
       await loadOverview();
       if (activeTab === 'attendance') await loadAttendance();
-    } catch (error) { note(error.message); }
-  };
-
-  window.deleteClient = async function(id) {
-    const client = clients.find(x => x._id === id);
-    if (!client || !confirm(`Delete client \"${client.companyName || 'account'}\"? The linked client portal account and employee assignment will also be removed. This cannot be undone.`)) return;
-    try {
-      await api('/api/workspace-admin/clients/' + encodeURIComponent(id), {method:'DELETE'});
-      note('Client deleted successfully.', true);
-      resetClientForm();
-      await loadOverview();
     } catch (error) { note(error.message); }
   };
 
@@ -665,22 +592,6 @@
       await api('/api/workspace-admin/employees/' + encodeURIComponent(id), {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
       note('Employee details updated successfully.', true);
       resetEmployeeForm(); form.reset();
-      await loadOverview();
-    } catch (error) { note(error.message); }
-  }
-
-  async function updateClient(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const id = form.dataset.editId;
-    const payload = formObject(form);
-    if (!payload.username) delete payload.username;
-    if (!payload.password) delete payload.password;
-    payload.assignedEmployees = Array.from(form.elements.assignedEmployees.selectedOptions).map(o => o.value);
-    try {
-      await api('/api/workspace-admin/clients/' + encodeURIComponent(id), {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-      note('Client details updated successfully.', true);
-      resetClientForm(); form.reset();
       await loadOverview();
     } catch (error) { note(error.message); }
   }
@@ -747,26 +658,6 @@
       note(error.message);
     } finally {
       if (button) button.disabled = false;
-    }
-  }
-
-  async function createClient(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    if (form.dataset.editId) return updateClient(event);
-    try {
-      const result = await api('/api/workspace-admin/clients', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formObject(form))
-      });
-      form.reset();
-      resetClientForm();
-      note(`Client "${result.client?.companyName || 'account'}" created successfully.`, true);
-      await loadOverview();
-      window.showAdminTab('clients');
-    } catch (error) {
-      note(error.message);
     }
   }
 
@@ -839,14 +730,6 @@
       if (button.dataset.action === 'edit-employee') window.editEmployee(id);
       if (button.dataset.action === 'delete-employee') window.deleteEmployee(id);
     });
-    $('#clientRows')?.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-action]');
-      if (!button) return;
-      const id = button.dataset.id;
-      if (button.dataset.action === 'edit-client') window.editClient(id);
-      if (button.dataset.action === 'delete-client') window.deleteClient(id);
-    });
-
     $('#downloadEmployeesBtn')?.addEventListener('click',()=>downloadPeople('employee'));
     $('#downloadInternsBtn')?.addEventListener('click',()=>downloadPeople('intern'));
     document.addEventListener('click',(event)=>{

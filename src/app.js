@@ -125,6 +125,8 @@ app.use(express.static(publicDir, {
   }
 }));
 
+// Retired portal URLs are never authenticated or routed to legacy controllers.
+app.use(['/client','/client-login','/api/workspace/client','/api/workspace-admin/clients'], notFoundHandler);
 app.use('/api', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
@@ -159,13 +161,11 @@ app.get('/portal', requireAuth, (req, res) => {
 app.get('/admin', requireAuth, requireAdmin, (req, res) => res.sendFile(path.join(publicDir, 'admin.html')));
 app.get('/employee-login', (req,res)=>res.sendFile(path.join(publicDir,'employee-login.html')));
 app.get('/intern-login',(req,res)=>res.sendFile(path.join(publicDir,'intern-login.html')));
-app.get('/client-login', (req,res)=>res.sendFile(path.join(publicDir,'client-login.html')));
 app.get('/admin-login', (req,res)=>res.sendFile(path.join(publicDir,'admin-login.html')));
 app.get('/admin-workspace', requireAuth, requireAdmin, (req,res)=>res.sendFile(path.join(publicDir,'admin-workspace.html')));
 app.get('/employee', requireAuth, (req,res)=> req.user.role==='employee' ? res.sendFile(path.join(publicDir,'employee.html')) : res.redirect('/login.html'));
 app.get('/intern', requireAuth, (req,res)=> req.user.role==='employee' && req.user.employeeType==='intern' ? res.sendFile(path.join(publicDir,'employee.html')) : res.redirect('/login.html'));
 app.get('/management', requireAuth, (req,res)=> req.user.role==='employee' ? res.sendFile(path.join(publicDir,'management.html')) : res.redirect('/login.html'));
-app.get('/client', requireAuth, (req,res)=> req.user.role==='client' ? res.sendFile(path.join(publicDir,'client.html')) : res.redirect('/login.html'));
 
 app.use('/api/*', notFoundHandler);
 app.use(errorHandler);

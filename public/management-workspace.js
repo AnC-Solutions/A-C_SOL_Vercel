@@ -111,8 +111,8 @@ if(key==='profile'){
   panel.querySelectorAll('button[data-leave]').forEach(b=>b.onclick=async()=>{if(writing)return;const note=prompt(`${b.dataset.status==='approved'?'Approve':'Reject'} this leave? Enter an optional note:`,'');if(note===null)return;writing=true;b.disabled=true;try{const d=await send(p+'/leaves/'+b.dataset.leave,{status:b.dataset.status,adminNote:note},'PATCH');if(token===generation){status(d.message,true);await render();}}catch(e){if(e.status===403||e.status===401){clear(e.message);refresh(true);}else if(token===generation)status(e.message);}finally{writing=false;b.disabled=false;}});
 }else if(key==='performance'){
   const rows=has('performance.view')?(await api(p+'/performance')).rows:[];
-  const history=has('performance.view')?table(['Date','Overall','Attendance','Quality','Punctuality','Client handling','Remarks'],rows.map(r=>rowText([fmt(r.reviewDate),r.overallScore,r.attendanceScore,r.workQuality,r.punctuality,r.clientHandling,r.remarks]))):'';
-  const scores=[['Overall','overallScore'],['Attendance','attendanceScore'],['Work quality','workQuality'],['Punctuality','punctuality'],['Client handling','clientHandling']];
+  const history=has('performance.view')?table(['Date','Overall','Attendance','Quality','Punctuality','Remarks'],rows.map(r=>rowText([fmt(r.reviewDate),r.overallScore,r.attendanceScore,r.workQuality,r.punctuality,r.remarks]))):'';
+  const scores=[['Overall','overallScore'],['Attendance','attendanceScore'],['Work quality','workQuality'],['Punctuality','punctuality']];
   const review=has('performance.write')?'<h3>Submit review</h3>'+form('dmPerformance',scores.map(([l,k])=>input(l+' (0–100)',k,'number','','required min="0" max="100" step="0.1"')).join('')+'<label class="full">Remarks<textarea name="remarks" maxlength="1000"></textarea></label>','Save review'):'';
   if(!show('<h2>Performance</h2>'+history+review))return;
   listen('dmPerformance',f=>send(p+'/performance',{...Object.fromEntries(scores.map(([,k])=>[k,Number(f.get(k))])),remarks:f.get('remarks')}));
