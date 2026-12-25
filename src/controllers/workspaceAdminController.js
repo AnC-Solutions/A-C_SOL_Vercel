@@ -130,12 +130,12 @@ async function bulkCreateEmployees(req, res, next) {
             const uploaded = await uploadProfileImage(embedded.data, `.${embedded.ext || 'png'}`.replace('..','.'), `ac-solutions-profiles/${user._id}-${Date.now()}`);
             if (uploaded?.secure_url) { user.profileImageUrl=uploaded.secure_url; user.profileImagePublicId=uploaded.public_id || ''; await user.save(); }
           } catch (photoErr) {
-            skipped.push({row:rowNumber,name:item.name,reason:`Employee created, but profile picture upload failed: ${photoErr.message}`});
+            skipped.push({row:rowNumber,name:item.name,reason:'Employee created, but profile picture upload failed.'});
           }
         }
         created.push(clean(user));
       } catch (err) {
-        skipped.push({row:rowNumber,name:item.name,reason:err.code === 11000 ? 'Email or username already exists.' : (err.message || 'Could not create employee.')});
+        skipped.push({row:rowNumber,name:item.name,reason:err.code === 11000 ? 'Email or username already exists.' : 'Could not create employee.'});
       }
     }
     const withPhotos = created.filter(u => u.profileImageUrl).length;

@@ -17,7 +17,7 @@ const workspaceRoutes = require('./routes/workspaceRoutes');
 const workspaceAdminRoutes = require('./routes/workspaceAdminRoutes');
 const { requireAuth } = require('./middleware/authMiddleware');
 const { requireAdmin } = require('./middleware/adminMiddleware');
-const { errorHandler } = require('./middleware/errorMiddleware');
+const { errorHandler, notFoundHandler } = require('./middleware/errorMiddleware');
 const authController = require('./controllers/authController');
 const { authLimiter, registerLimiter } = require('./middleware/rateLimiter');
 
@@ -167,7 +167,7 @@ app.get('/intern', requireAuth, (req,res)=> req.user.role==='employee' && req.us
 app.get('/management', requireAuth, (req,res)=> req.user.role==='employee' ? res.sendFile(path.join(publicDir,'management.html')) : res.redirect('/login.html'));
 app.get('/client', requireAuth, (req,res)=> req.user.role==='client' ? res.sendFile(path.join(publicDir,'client.html')) : res.redirect('/login.html'));
 
-app.use('/api/*', (req, res) => res.status(404).json({ success:false, message:`API endpoint not found: ${req.method} ${req.originalUrl}` }));
+app.use('/api/*', notFoundHandler);
 app.use(errorHandler);
 
 module.exports = app;
