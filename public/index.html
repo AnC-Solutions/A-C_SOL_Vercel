@@ -855,14 +855,29 @@ button, input, select, textarea {
   margin: 0;
 }
 
-.leader-quote {
-  position: relative;
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: var(--text-light-muted);
-  font-style: italic;
-  padding-left: 20px;
-  border-left: 3px solid var(--accent-cyan);
+blockquote.leader-quote {
+  width: 100%;
+  margin: 0;
+  color: #fffbee;
+  font: italic 18px/1.35 Georgia, "Times New Roman", serif;
+  overflow-wrap: anywhere;
+}
+.leader-quote > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 20px;
+  margin-bottom: 9px;
+  padding-top: 14px;
+  color: #ffda86;
+  font: bold 42px/1 Georgia, serif;
+}
+.leader-quote > span::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  margin-top: -14px;
+  background: rgba(255, 218, 134, .3);
 }
 
 .office-info-card {
@@ -1926,18 +1941,32 @@ button, input, select, textarea {
 .leadership-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
-  margin-bottom: 26px;
+  margin-bottom: 0;
 }
 .leadership-grid .leader-profile {
-  min-height: 168px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 14px;
-  padding: 22px;
+  display: grid;
+  grid-template-rows: 58px auto 1fr;
+  align-items: start;
+  gap: 12px;
+  padding: 20px;
   margin: 0;
   background: rgba(255,255,255,.055);
+}
+.leader-profile .leader-details {
+  min-height: 62px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.leader-profile .leader-details h3 { font-size: 15px; }
+.leader-profile .leader-avatar-photo img { object-position: center; }
+.leader-profile .leader-avatar:not(.leader-avatar-photo) {
+  background: linear-gradient(135deg, #a82034, #ffda85);
+}
+@supports (grid-template-rows: subgrid) {
+  .leadership-grid .leader-profile {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
 }
 .leader-avatar {
   width: 58px;
@@ -2004,7 +2033,18 @@ header > img {
   .about-pillars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-  .leadership-card { padding: 24px 18px; }
+  .leadership-card { padding: 24px 16px; }
+  .leadership-grid .leader-profile {
+    grid-row: auto;
+    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    padding: 18px 16px;
+    gap: 14px 12px;
+  }
+  .leader-profile .leader-details { min-height: 0; }
+  .leader-profile .leader-avatar { width: 48px; height: 48px; }
+  .leader-profile .leader-quote { grid-column: 1 / -1; }
   .leadership-grid { grid-template-columns: 1fr; }
   .about-pillars-grid { grid-template-columns: 1fr; }
   .domain-badge-item.featured-it.overview-link { grid-column: span 1; }
@@ -2349,6 +2389,7 @@ body.ac-image-viewer-open{overflow:hidden}
                   <h3>SAI CHARAN GANABOINA</h3>
                   <p>CEO &amp; Managing Director</p>
                 </div>
+                <blockquote class="leader-quote"><span aria-hidden="true">“</span>Great businesses are built on people and trust.”</blockquote>
               </div>
 
               <div class="leader-profile">
@@ -2357,6 +2398,7 @@ body.ac-image-viewer-open{overflow:hidden}
                   <h3>ANIL DULAM</h3>
                   <p>Chairman</p>
                 </div>
+                <blockquote class="leader-quote"><span aria-hidden="true">“</span>True leadership is building a legacy of trust that stands the test of time.”</blockquote>
               </div>
 
               <div class="leader-profile">
@@ -2365,6 +2407,7 @@ body.ac-image-viewer-open{overflow:hidden}
                   <h3>Venu Gopal Dulam</h3>
                   <p>Director</p>
                 </div>
+                <blockquote class="leader-quote"><span aria-hidden="true">“</span>Our strength lies in accountability and teamwork.”</blockquote>
               </div>
 
               <div class="leader-profile">
@@ -2372,12 +2415,10 @@ body.ac-image-viewer-open{overflow:hidden}
                 <div class="leader-details">
                   <h3>Sushmitha Ganaboina</h3>
                   <p>Legal Head</p>
-                  <span class="leader-qualification">Advocate Supreme Court of India</span>
+                  <span class="leader-qualification">Advocate, Supreme Court of India</span>
                 </div>
+                <blockquote class="leader-quote"><span aria-hidden="true">“</span>Integrity guides our decisions, justice defines our purpose, and trust is our responsibility.”</blockquote>
               </div>
-            </div>
-            <div class="leader-quote">
-              “Our focus is to deliver reliable services, build strong partnerships, and help businesses achieve long-term success.”
             </div>
           </div>
 
