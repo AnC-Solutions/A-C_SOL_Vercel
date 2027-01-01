@@ -1,5 +1,68 @@
-<!doctype html><html><head><link rel="preload" as="image" href="/logo.webp" type="image/webp"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Intern Login | A&C Solutions</title><link rel="stylesheet" href="/auth.css?v=8"><link rel="stylesheet" href="/motion.css?v=20261203.1">
-<link rel="stylesheet" href="/password-toggle.css?v=1">
-<script defer src="/password-toggle.js?v=1"></script>
-</head><body class="motion-auth"><main class="auth-shell"><div class="auth-card"><img src="/logo.webp" class="auth-logo" width="1200" height="632" decoding="async"><p class="eyebrow">INTERN PORTAL</p><h1>Intern Sign In</h1><p>Access attendance, performance, leave and company communication as an intern.</p><form id="loginForm"><label>Username or Email<input id="identifier" required autocomplete="username"></label><label>Password<input id="password" type="password" required autocomplete="current-password"></label><button type="submit">Sign in to Intern Portal →</button><p id="note"></p></form><div class="portal-switch"><a href="/employee-login">Employee</a><a href="/intern-login">Intern</a><a href="/admin-login">Admin</a><a href="/">Company Website</a></div></div></main><script>async function getLoginIpHeader(){try{const r=await fetch('https://api.ipify.org?format=json',{cache:'no-store'});if(!r.ok)return{};const d=await r.json();return d.ip?{'X-Local-Public-IP':String(d.ip).trim()}:{};}catch(_e){return{};}}
-const f=document.querySelector('#loginForm'),n=document.querySelector('#note');f.addEventListener('submit',async e=>{e.preventDefault();n.textContent='Signing in…';try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json',...(await getLoginIpHeader())},credentials:'include',body:JSON.stringify({username:identifier.value,password:password.value,role:'intern'})});const d=await r.json();if(!r.ok)throw new Error(d.message||'Login failed');location.href='/employee'}catch(x){n.textContent=x.message}});</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Intern sign in | A&amp;C Solutions Pvt. Ltd.</title>
+    <meta name="description" content="Access your A&amp;C Solutions account." />
+    <meta name="theme-color" content="#f5f9ff" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="preload" as="font" href="/media/dm-700.woff2" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/base.css?v=27" />
+    <link rel="stylesheet" href="/auth.css?v=27" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="stylesheet" href="/password-toggle.css?v=27" />
+    <script defer src="/password-toggle.js?v=27"></script>
+    <script defer src="/sign-in.js?v=27"></script>
+  </head>
+  <body class="account signin">
+    <header>
+      <a class="ac-brand" href="/" aria-label="A&amp;C Solutions home">
+        <span class="ac-mark"><img src="/logo.webp" width="1200" height="632" alt="" /></span>
+        <span>A&amp;C Solutions</span>
+      </a>
+      <a class="text-link" href="/">Company website</a>
+    </header>
+    <main class="access">
+      <div class="sheet">
+        <p class="label">Portal login</p>
+        <h1>Intern sign in</h1>
+        <nav class="switcher" aria-label="Account type">
+          <a href="/employee-login">Employee</a>
+          <a href="/intern-login" aria-current="page">Intern</a>
+          <a href="/admin-login">Admin</a>
+        </nav>
+        <form id="loginForm" data-role="intern">
+          <label>
+            Username or email
+            <input
+              id="identifier"
+              name="username"
+              required
+              autocomplete="username"
+              spellcheck="false"
+              autocapitalize="none"
+            />
+          </label>
+          <label>
+            Password
+            <input id="password" name="password" type="password" required autocomplete="current-password" />
+          </label>
+          <p id="note" role="status" aria-live="polite"></p>
+          <button class="pill primary" type="submit">Sign in</button>
+        </form>
+        <a class="text-link other" href="/login">All portals</a>
+      </div>
+      <div class="glass-art">
+        <img
+          class="crystal"
+          src="/media/crystal.webp"
+          width="1536"
+          height="1024"
+          fetchpriority="high"
+          alt=""
+        />
+      </div>
+    </main>
+  </body>
+</html>
